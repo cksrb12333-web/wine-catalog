@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>와인 카탈로그 - 화이트 와인 컬렉션</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.3rem;
+            font-weight: 300;
+        }
+
+        .filter-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease;
+        }
+
+        .filter-btn {
+            background: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .wine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .wine-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            animation: slideIn 0.6s ease;
+        }
+
+        .wine-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .wine-image-container {
+            height: 400px;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wine-image-container::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            top: -25%;
+            left: -25%;
+        }
+
+        .wine-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+            transition: transform 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .wine-card:hover .wine-image {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .wine-info {
+            padding: 30px;
+        }
+
+        .wine-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .wine-origin {
+            color: #718096;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .wine-price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .wine-discount {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .wine-description {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .wine-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge.award {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .badge.bestseller {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .wine-details {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .detail-value {
+            color: #718096;
+        }
+
+        .cta-button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideDown 0.4s ease;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            color: white;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            width: 40px;
+            height: 40px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .close:hover {
+            background: rgba(0,0,0,0.8);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .wine-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wine-image-container {
+                height: 300px;
+            }
+
+            .modal-content {
+                margin: 10% 10px;
+                max-height: 90vh;
+            }
+        }
+
+        .comparison-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .comparison-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #2d3748;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .comparison-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍷 Wine Catalog</h1>
+            <p class="subtitle">프리미엄 화이트 와인 컬렉션</p>
+        </header>
+
+        <div class="filter-section">
+            <button class="filter-btn active" onclick="filterWines('all')">전체보기</button>
+            <button class="filter-btn" onclick="filterWines('budget')">가성비 최고</button>
+            <button class="filter-btn" onclick="filterWines('premium')">프리미엄</button>
+            <button class="filter-btn" onclick="filterWines('france')">프랑스</button>
+            <button class="filter-btn" onclick="filterWines('usa')">미국</button>
+        </div>
+
+        <div class="wine-grid" id="wineGrid">
+            <!-- Wine Card 1: G7 샤도네이 -->
+            <div class="wine-card" data-category="budget france" onclick="openModal('wine1')">
+                <div class="wine-image-container">
+                    <img src="[화이트와인] G7 샤도네이.jpg" alt="G7 샤도네이" class="wine-image">
+                </div>
+                <div class="wine-info">
+                    <h2 class="wine-name">G7 샤도네이</h2>
+                    <p class="wine-origin">🇫🇷 IGP d'Oc, 프랑스</p>
+                    <div class="wine-price">
+                        7,900원
+                        <span class="wine-discount">할인 시 4,000원</span>
+                    </div>
+                    <div class="wine-badges">
+                        <span class="badge bestseller">💎 가성비 끝판왕</span>
+                        <span class="badge">🏆 연 100만병 판매</span>
+                    </div>
+                    <p class="wine-description">
+                        열대과일과 시트러스 향이 조화로운 크리미한 질감의 화이트 와인. 신선한 산도와 풍부한 과일 볼륨이 특징.
+                    </p>
+                    <button class="cta-button">상세정보 보기</button>
+                </div>
+            </div>
+
+            <!-- Wine Card 2: 로쉐 마제 -->
+            <div class="wine-card" data-category="budget france premium" onclick="openModal('wine2')">
+                <div class="wine-image-container">
+                    <img src="[화이트와인] 로쉐 마제 샤도네이.jpg" alt="로쉐 마제 샤도네이" class="wine-image">
+                </div>
+                <div class="wine-info">
+                    <h2 class="wine-name">로쉐 마제 샤도네이</h2>
+                    <p class="wine-origin">🇫🇷 Pays d'Oc 2019, 프랑스</p>
+                    <div class="wine-price">9,800원</div>
+                    <div class="wine-badges">
+                        <span class="badge award">🏅 5년 연속 수상</span>
+                        <span class="badge">🇫🇷 프랑스 1위</span>
+                    </div>
+                    <p class="wine-description">
+                        프랑스 현지에서 가장 사랑받는 와인. 크리미하고 바닐라 풍미가 가득한 오크 숙성의 우아한 균형미.
+                    </p>
+                    <button class="cta-button">상세정보 보기</button>
+                </div>
+            </div>
+
+            <!-- Wine Card 3: 롱 반 -->
+            <div class="wine-card" data-category="budget usa" onclick="openModal('wine3')">
+                <div class="wine-image-container">
+                    <img src="[화이트와인] 롱 반 캘리포니아 샤르도네.jpg" alt="롱 반 샤르도네" class="wine-image">
+                </div>
+                <div class="wine-info">
+                    <h2 class="wine-name">롱 반 샤르도네</h2>
+                    <p class="wine-origin">🇺🇸 California, USA</p>
+                    <div class="wine-price">
+                        19,900원
+                        <span class="wine-discount">할인 시 9,900원</span>
+                    </div>
+                    <div class="wine-badges">
+                        <span class="badge bestseller">⭐ 캘리포니아 대표</span>
+                        <span class="badge">💰 1만원대 가성비</span>
+                    </div>
+                    <p class="wine-description">
+                        크리미한 질감의 부드러운 캘리포니아 스타일. 1만원대에서 즐기는 미국 프리미엄 화이트 와인.
+                    </p>
+                    <button class="cta-button">상세정보 보기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div class="comparison-section">
+            <h2 class="comparison-title">와인 비교표</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>와인명</th>
+                        <th>원산지</th>
+                        <th>가격</th>
+                        <th>주요 특징</th>
+                        <th>추천 페어링</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="highlight">G7 샤도네이</td>
+                        <td>프랑스 IGP d'Oc</td>
+                        <td>7,900원</td>
+                        <td>열대과일, 시트러스, 크리미</td>
+                        <td>해산물, 샐러드, 크림 파스타</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">로쉐 마제 샤도네이</td>
+                        <td>프랑스 Pays d'Oc</td>
+                        <td>9,800원</td>
+                        <td>바닐라, 오크 숙성, 균형미</td>
+                        <td>생선구이, 크림 소스, 치즈</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">롱 반 샤르도네</td>
+                        <td>미국 캘리포니아</td>
+                        <td>19,900원</td>
+                        <td>크리미, 부드러움, 프리미엄</td>
+                        <td>구운 닭고기, 크림 파스타, 버터 요리</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="wineModal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const wines = {
+            wine1: {
+                name: 'G7 샤도네이 (G7 Chardonnay)',
+                image: '[화이트와인] G7 샤도네이.jpg',
+                origin: '🇫🇷 IGP d\'Oc, 프랑스',
+                price: '7,900원',
+                discount: '할인 시 4,000~5,000원',
+                description: '신세계 L&B와 칠레 Pedregal 가문(7대째)의 협업으로 탄생한 가성비 끝판왕 와인',
+                features: [
+                    '오퍼스 원, 알마비바 제작자 Pascal Marti 참여',
+                    '밝은 황금빛, 살구/배/자몽 향',
+                    '풍부한 과일 볼륨과 크리미한 질감',
+                    '2014년 E-mart 단독 100만병 판매 (최초)'
+                ],
+                pairing: '해산물, 샐러드, 크림 파스타',
+                note: '라벨 이미지에는 "IGP d\'Oc" (프랑스 표기)가 있으나, G7은 일반적으로 칠레산 와인입니다.'
+            },
+            wine2: {
+                name: '로쉐 마제 샤도네이 (Roche Mazet Chardonnay)',
+                image: '[화이트와인] 로쉐 마제 샤도네이.jpg',
+                origin: '🇫🇷 Pays d\'Oc, 프랑스 랑그도크',
+                vintage: '2019',
+                price: '9,800~14,520원',
+                description: '프랑스에서 코카콜라급 인지도를 가진 국민 와인. 프랑스 현지 판매 1위',
+                features: [
+                    '대한민국주류대상 화이트 와인 구세계 부문 5년 연속 수상',
+                    '크리미하고 바닐라 풍미',
+                    '오크 숙성의 우아한 균형감',
+                    'CU 편의점 250ml 3병 팩 9,900원'
+                ],
+                pairing: '생선구이, 크림 소스 요리, 치즈'
+            },
+            wine3: {
+                name: '롱 반 샤르도네 (Long Barn Chardonnay)',
+                image: '[화이트와인] 롱 반 캘리포니아 샤르도네.jpg',
+                origin: '🇺🇸 California, USA',
+                price: '19,900원',
+                discount: '할인 시 9,900~15,000원',
+                description: '캘리포니아를 대표하는 1만원대 가성비 화이트 와인',
+                features: [
+                    '크리미한 질감의 부드러운 스타일',
+                    '미국 현지 평균가 $12',
+                    '롯데마트, 보틀벙커 등 할인점에서 구매 가능',
+                    '롱반 리저브(상위 라인): 27,000원'
+                ],
+                pairing: '구운 닭고기, 크림 파스타, 버터 요리'
+            }
+        };
+
+        function filterWines(category) {
+            const cards = document.querySelectorAll('.wine-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    const categories = card.dataset.category;
+                    if (categories.includes(category)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function openModal(wineId) {
+            const wine = wines[wineId];
+            const modal = document.getElementById('wineModal');
+            const modalBody = document.getElementById('modalBody');
+
+            let featuresHTML = wine.features.map(f => `<li>✓ ${f}</li>`).join('');
+
+            modalBody.innerHTML = `
+                <div class="wine-image-container" style="height: 350px;">
+                    <img src="${wine.image}" alt="${wine.name}" class="wine-image">
+                </div>
+                <div class="wine-info">
+                    <h2 class="wine-name">${wine.name}</h2>
+                    <p class="wine-origin">${wine.origin}</p>
+                    ${wine.vintage ? `<p style="color: #718096; margin-bottom: 10px;">빈티지: ${wine.vintage}</p>` : ''}
+                    <div class="wine-price">
+                        ${wine.price}
+                        ${wine.discount ? `<span class="wine-discount">${wine.discount}</span>` : ''}
+                    </div>
+                    <p class="wine-description" style="font-size: 1.1rem; margin-top: 20px;">
+                        ${wine.description}
+                    </p>
+
+                    <div class="wine-details">
+                        <h3 style="margin-bottom: 15px; color: #2d3748;">주요 특징</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            ${featuresHTML}
+                        </ul>
+                    </div>
+
+                    <div class="wine-details" style="margin-top: 20px;">
+                        <div class="detail-item">
+                            <span class="detail-label">추천 페어링</span>
+                            <span class="detail-value">${wine.pairing}</span>
+                        </div>
+                    </div>
+
+                    ${wine.note ? `
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #ffc107;">
+                            <strong>📌 참고:</strong> ${wine.note}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(event) {
+            const modal = document.getElementById('wineModal');
+            if (!event || event.target === modal || event.target.classList.contains('close')) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Smooth scroll animation on load
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                document.body.style.transition = 'opacity 0.5s ease';
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
